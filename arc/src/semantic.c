@@ -4,11 +4,11 @@
 
 void semantic(ast *p) {
   switch(p->type) {
-    case DECLA:
+    case AST_DECLA:
       semantic(p->filsg);
       semantic(p->filsd);
       break;
-    case INIT:
+    case AST_INIT:
       printf("Gère la déclaration de la variable %s", p->id);
       break;
     p->filsg = CreerNoeudL_INIT(p2);
