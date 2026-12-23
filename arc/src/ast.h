@@ -23,6 +23,7 @@ typedef struct ast{
   int valeur; // valeur dans CreerFeuilleNB(1)
   int op;
   char id[32];
+  int codelen;
   struct ast *filsg;
   struct ast *filsd;
 } ast;
