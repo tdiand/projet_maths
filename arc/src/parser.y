@@ -1,3 +1,4 @@
+ %{ 
   #include <stdio.h>
   #include <ctype.h>
   #include <string.h>
@@ -16,13 +17,24 @@
 
 %union{
   int nb;
+  char id[64]; 
+  struct ast *noeud;
  };
 
 %define parse.error detailed
 %locations
 
-%token <nb> NB <id> ID
-%token ALGO PO PF DEBUT FIN ECRIRE
+
+%token <nb> NB 
+%token <id> ID 
+%token ALGO DEBUT FIN VAR 
+%token SI ALORS SINON FSI 
+%token TQ FAIRE FTQ 
+%token LIRE ECRIRE 
+%token AFFECT 
+%token EGAL DIFF INF INFEG SUP SUPEG
+
+%left EGAL DIFF INF INFEG SUP SUPEG
 %start PROG
 %left '+' '-'
 %left '*' '/' '%'
@@ -30,17 +42,34 @@
 %%
 
 PROG: ALGO ID PO PF
-| DEBUT
+| DEBUT 
 | CORPS
 | FIN
 
 CORPS: ListeInst
 
-ListeInst: Affect
+ListeInst: Instruction
+| Instruction ListeInst
+
+Instruction: Affect
 | Condition
 | Boucle
-| ECRIRE ( Exp );
+| ECRIRE ( EXP );
 
+Affect: ID = Affect
+| ID = EXP;
+| ID = ID;
+ID = LIRE ();
+
+Condition: SI EXP ALORS
+ListeInst FSI
+| SI EXP ALORS
+ListeInst
+SINON
+ListeInst FSI
+
+Boucle: TQ EXP FAIRE
+ListeInst FTQ
 %%
 
 int main( int argc, char * argv[] ) {
