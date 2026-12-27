@@ -13,7 +13,7 @@
 #define  TXT_BOLD   "\x1b[1m"
 #define  TXT_NULL   "\x1b[0m"
 
-enum {AST_NB = 256, AST_OP, AST_ID, AST_AFFECT, AST_DECLA, AST_INIT, AST_L_INIT} ;
+enum {AST_NB = 256, AST_OP, AST_ID, AST_AFFECT, AST_DECLA, AST_INIT, AST_L_INIT, AST_TQ} ;
 
 typedef struct ast{
   // Le type du noeud et son nom sous forme de chaine de caractère

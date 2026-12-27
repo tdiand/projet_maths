@@ -11,6 +11,7 @@ ast * InitNoeud(){
     p->type_str[0] = '\0';
     p->valeur = 0;					
     p->op = 0;
+    p->codelen = 0;
     p->filsg = NULL;
     p->filsd = NULL;
   }
@@ -182,8 +183,7 @@ void PrintAst(ast *p) {
       fprintf(stderr, "[Erreur] type <%d>: %s non reconnu\n", p->type, p->type_str);
       break;
   }
-
-
+  indentation--;
 }
 
 void ErrorAst(const char * errmsg){

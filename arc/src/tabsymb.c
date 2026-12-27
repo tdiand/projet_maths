@@ -3,31 +3,38 @@
 #include <string.h>
 
 table_symbole tabsymb = {0};
+static int nombre_variables = 0;
 
-int recherche_var(char *s) {
-  size_t taille = sizeof(tabsymb) / sizeof(tabsymb[0]);
-  for (size_t i = 0; i < taille; i++) {
-    if (tabsymb[i].id[0] != '\0' && strcmp(s, tabsymb[i].id) == 0)
-      return tabsymb[i].val;
-  }
-  fprintf(stderr, "Erreur : variable '%s' non déclarée\n", s);
-  return 0;
+int nb_vars(void) {
+  return nombre_variables;
 }
 
-void ajouter_modifier_var(char *id, int val) {
+int adresse_var(char *id) {
+  size_t taille = sizeof(tabsymb) / sizeof(tabsymb[0]);
+  for (size_t i = 0; i < taille; i++) {
+    if (tabsymb[i].id[0] != '\0' && strcmp(id, tabsymb[i].id) == 0)
+      return tabsymb[i].adr;
+  }
+  fprintf(stderr, "erreur semantique: variable '%s' non declaree\n", id);
+  exit(1);
+}
+
+int ajouter_var(char *id) {
   size_t taille = sizeof(tabsymb) / sizeof(tabsymb[0]);
   for (size_t i = 0; i < taille; i++) {
     if (tabsymb[i].id[0] != '\0' && strcmp(id, tabsymb[i].id) == 0) {
-      tabsymb[i].val = val;
-      return;
+      fprintf(stderr, "erreur semantique: variable '%s' deja declaree\n", id);
+      exit(1);
     }
   }
   for (size_t i = 0; i < taille; i++) {
     if (tabsymb[i].id[0] == '\0') {
       strcpy(tabsymb[i].id, id);
-      tabsymb[i].val = val;
-      return;
+      tabsymb[i].adr = i+1; // 0 pour accumulateur
+      nombre_variables++;
+      return tabsymb[i].adr;
     }
   }
-  fprintf(stderr, "Erreur : plus d'espace dans la table des symboles\n");
+  fprintf(stderr, "erreur semantique: table des symboles pleine\n");
+  exit(1);
 }

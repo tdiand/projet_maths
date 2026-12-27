@@ -1,6 +1,6 @@
 #include "codegen.h"
 
-int sommet, num_ligne = 0;
+int num_ligne = 0;
 
 void codegen(ast *p) {
   switch (p->type) {
@@ -16,3 +16,11 @@ void codegen(ast *p) {
       "ADD %d\n", sommet-1;
       "STORE %d\n", sommet--;
       sommet--;
+    case AST_TQ:
+      codegen(p->filsg);
+      "JUMZ %d\n", num_ligne + p->filsg->codelen + p->filsd->codelen + 3;
+      codegen(p->filsd);
+      "JUMP %d\n", num_ligne;
+      num_ligne +=;
+  }
+}

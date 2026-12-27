@@ -36,11 +36,12 @@ NOMBRE          [0-9]+
 ID		[a-z]+
 
 %%
+"," { return ','; }
 ";" { return ';'; }
 [+*/%=-] 	{ return yytext[0]; }
 "("             { return '('; }
 ")"             { return ')'; }
-"var"           { return VAR; }
+"VAR"           { return VAR; }
 {ID}     	{ strcpy(yylval.id, yytext); return ID;}
 {NOMBRE}        { yylval.nb = atoi(yytext); return NB; }
 [ \t]           { /* ignore les blancs */ }

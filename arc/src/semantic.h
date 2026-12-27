@@ -1,0 +1,9 @@
+#ifndef SEMANTIC_H
+#define SEMANTIC_H
+
+#include "ast.h"
+
+void semantic_decla(ast *p);
+void semantic_code(ast *p);
+
+#endif
