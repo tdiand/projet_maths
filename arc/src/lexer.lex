@@ -20,7 +20,7 @@
     yylloc.last_column += yyleng;                                  \
   else {                                                           \
     yylloc.last_line = yylineno;                                   \
-    yylloc.last_column = 1;					   \
+    yylloc.last_column = 1;                                           \
   }
 
 
@@ -33,23 +33,43 @@
 %option yylineno
 
 NOMBRE          [0-9]+
-ID		[a-z]+
+ID                [a-zA-Z][a-zA-Z0-9]*
+COMM #.*
+OP [+-*/%<>=] | "<=" | ">=" | "=="|"!="
+CO [
+CF ]
+PO (
+PF )
+
 
 %%
-"," { return ','; }
 ";" { return ';'; }
-[+*/%=-] 	{ return yytext[0]; }
-"("             { return '('; }
-")"             { return ')'; }
-"VAR"           { return VAR; }
-{ID}     	{ strcpy(yylval.id, yytext); return ID;}
+CO            { return '['; }
+CF             { return ']'; }
+PO            { return '('; }
+PF             { return ')'; }
+"VAR"        { return VAR; }
+{ID}            { strcpy(yylval.id, yytext); return ID;}
 {NOMBRE}        { yylval.nb = atoi(yytext); return NB; }
+{OP} {return yytext[0];}
+{COMM} {}
 [ \t]           { /* ignore les blancs */ }
+
+"SI" {return SI;}
+"ALORS"  {return ALORS;}
+"SINON"  {return SINON;}
+"FSI"  {return FSI;}
+"TQ"  {return TQ;}
+"FAIRE"  {return FAIRE;}
+"FTQ"  {return FTQ;}
+"LIRE"  {return LIRE;}
+"ECRIRE"  {return ECRIRE;}
+"DEBUT"  {return DEBUT;}
+"FIN"  {return FIN;}
 .               {           
                   sprintf(errmsg,charerr, yytext[0]);
-		  yyerror(errmsg);
-		  return 1;
+                  yyerror(errmsg);
+                  return 1;
                 }
 
 %%
- 
