@@ -23,38 +23,34 @@
     yylloc.last_column = 1;                                           \
   }
 
-
-  
-
 %}
   
 %option nounput
 %option noinput
 %option yylineno
 
-NOMBRE          [0-9]+
-ID                [a-zA-Z][a-zA-Z0-9]*
-COMM #.*
-OP [+-*/%<>=] | "<=" | ">=" | "=="|"!="
-CO [
-CF ]
-PO (
-PF )
+NOMBRE           [0-9]+
+ID               [a-zA-Z][a-zA-Z0-9]*
+COMM             #.*
+OP               [+*/%=-]
+EGAL             "=="
+DIFF             "!="
+INFEG            "<="
+SUPEG            ">="
+INF              "<"
+SUP              ">"
+CO               "["
+CF               "]"
+PO               "("
+PF               ")"
 
 
 %%
-";" { return ';'; }
-CO            { return '['; }
-CF             { return ']'; }
-PO            { return '('; }
-PF             { return ')'; }
-"VAR"        { return VAR; }
-{ID}            { strcpy(yylval.id, yytext); return ID;}
-{NOMBRE}        { yylval.nb = atoi(yytext); return NB; }
-{OP} {return yytext[0];}
-{COMM} {}
-[ \t]           { /* ignore les blancs */ }
 
+{COMM} {}
+
+"ALGO" {return ALGO;}
+"VAR" {return VAR;}
 "SI" {return SI;}
 "ALORS"  {return ALORS;}
 "SINON"  {return SINON;}
@@ -66,6 +62,25 @@ PF             { return ')'; }
 "ECRIRE"  {return ECRIRE;}
 "DEBUT"  {return DEBUT;}
 "FIN"  {return FIN;}
+
+{EGAL}          { return EGAL; }
+{DIFF}          { return DIFF; }
+{INFEG}         { return INFEG; }
+{SUPEG}         { return SUPEG; }
+{INF}           { return INF; }
+{SUP}           { return SUP; }
+
+";" { return ';'; }
+","             { return ','; }
+{CO}            { return '['; }
+{CF}             { return ']'; }
+{PO}            { return '('; }
+{PF}             { return ')'; }
+{OP} {return yytext[0];}
+
+{ID}            { strcpy(yylval.id, yytext); return ID;}
+{NOMBRE}        { yylval.nb = atoi(yytext); return NB; }
+[ \t]           { /* ignore les blancs */ }
 .               {           
                   sprintf(errmsg,charerr, yytext[0]);
                   yyerror(errmsg);
