@@ -41,7 +41,7 @@
 
 %%
 
-PROG: ALGO ID '(' ')' DEBUT CORPS FIN ;
+PROG: ALGO ID '(' ')' DECLS DEBUT CORPS FIN ;
 
 DECLS: /* rien */
 | LISTE_DECL
@@ -89,6 +89,7 @@ Exp: NB
 | Exp '*' Exp
 | Exp '/' Exp
 | Exp '%' Exp
+| '-' Exp %prec UNAIRE
 | Exp EGAL Exp
 | Exp DIFF Exp
 | Exp INF Exp
