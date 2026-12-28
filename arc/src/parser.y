@@ -18,7 +18,6 @@
 %union{
   int nb;
   char id[64]; 
-  struct ast *noeud;
  };
 
 %define parse.error detailed
@@ -31,7 +30,6 @@
 %token SI ALORS SINON FSI 
 %token TQ FAIRE FTQ 
 %token LIRE ECRIRE 
-%token AFFECT 
 %token EGAL DIFF INF INFEG SUP SUPEG
 
 %left EGAL DIFF INF INFEG SUP SUPEG
@@ -41,35 +39,50 @@
 
 %%
 
-PROG: ALGO ID PO PF
-| DEBUT 
-| CORPS
-| FIN
+PROG: ALGO ID '(' ')' DEBUT CORPS FIN 
+;
 
-CORPS: ListeInst
+CORPS: ListeInst 
+;
 
 ListeInst: Instruction
 | Instruction ListeInst
+;
 
 Instruction: Affect
 | Condition
 | Boucle
-| ECRIRE ( EXP );
+| ECRIRE '(' Exp ')' ';'
+;
 
-Affect: ID = Affect
-| ID = EXP;
-| ID = ID;
-ID = LIRE ();
+Affect: ID '=' Affect
+| ID '=' Exp ';'
+| ID '=' ID ';'
+| ID '=' LIRE '(' ')' ';'
+;
 
-Condition: SI EXP ALORS
-ListeInst FSI
-| SI EXP ALORS
-ListeInst
-SINON
-ListeInst FSI
+Condition: SI Exp ALORS ListeInst FSI
+| SI Exp ALORS ListeInst SINON ListeInst FSI
+;
 
-Boucle: TQ EXP FAIRE
-ListeInst FTQ
+Boucle: TQ Exp FAIRE ListeInst FTQ
+;
+
+Exp: NB
+| ID
+| '(' Exp ')'
+| Exp '+' Exp
+| Exp '-' Exp
+| Exp '*' Exp
+| Exp '/' Exp
+| Exp '%' Exp
+| Exp EGAL Exp
+| Exp DIFF Exp
+| Exp INF Exp
+| Exp INFEG Exp
+| Exp SUP Exp
+| Exp SUPEG Exp
+;
 %%
 
 int main( int argc, char * argv[] ) {
@@ -108,4 +121,3 @@ void yyerror(const char * s)
   fprintf(stderr, "\x1b[1m%s:%d:%d:\x1b[0m %s\n", srcname, yylloc.first_line, yylloc.first_column, s);
   exit(1);
 }
-%{
