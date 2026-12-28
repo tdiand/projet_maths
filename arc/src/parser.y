@@ -33,17 +33,31 @@
 %token EGAL DIFF INF INFEG SUP SUPEG
 
 %left EGAL DIFF INF INFEG SUP SUPEG
-%start PROG
 %left '+' '-'
 %left '*' '/' '%'
+%right UNAIRE
+
+%start PROG
 
 %%
 
-PROG: ALGO ID '(' ')' DEBUT CORPS FIN 
+PROG: ALGO ID '(' ')' DEBUT CORPS FIN ;
+
+DECLS: /* rien */
+| LISTE_DECL
 ;
 
-CORPS: ListeInst 
+LISTE_DECL: DECL
+| LISTE_DECL DECL
 ;
+
+DECL: VAR LISTE_ID ';' ;
+
+LISTE_ID: ID
+| LISTE_ID ',' ID
+;
+
+CORPS: ListeInst ;
 
 ListeInst: Instruction
 | Instruction ListeInst
@@ -65,8 +79,7 @@ Condition: SI Exp ALORS ListeInst FSI
 | SI Exp ALORS ListeInst SINON ListeInst FSI
 ;
 
-Boucle: TQ Exp FAIRE ListeInst FTQ
-;
+Boucle: TQ Exp FAIRE ListeInst FTQ ;
 
 Exp: NB
 | ID
