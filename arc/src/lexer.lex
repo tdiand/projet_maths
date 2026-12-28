@@ -47,21 +47,22 @@ PF               ")"
 
 %%
 
-{COMM} {}
+{COMM}          { /* ignore les commentaires */ }
+[ \t\r\n]+      { /* ignore les blancs et retours à la ligne */ }
 
-"ALGO" {return ALGO;}
-"VAR" {return VAR;}
-"SI" {return SI;}
-"ALORS"  {return ALORS;}
-"SINON"  {return SINON;}
-"FSI"  {return FSI;}
-"TQ"  {return TQ;}
-"FAIRE"  {return FAIRE;}
-"FTQ"  {return FTQ;}
-"LIRE"  {return LIRE;}
-"ECRIRE"  {return ECRIRE;}
-"DEBUT"  {return DEBUT;}
-"FIN"  {return FIN;}
+"ALGO"          {return ALGO;}
+"VAR"           {return VAR;}
+"SI"            {return SI;}
+"ALORS"         {return ALORS;}
+"SINON"         {return SINON;}
+"FSI"           {return FSI;}
+"TQ"            {return TQ;}
+"FAIRE"         {return FAIRE;}
+"FTQ"           {return FTQ;}
+"LIRE"          {return LIRE;}
+"ECRIRE"        {return ECRIRE;}
+"DEBUT"         {return DEBUT;}
+"FIN"           {return FIN;}
 
 {EGAL}          { return EGAL; }
 {DIFF}          { return DIFF; }
@@ -70,17 +71,16 @@ PF               ")"
 {INF}           { return INF; }
 {SUP}           { return SUP; }
 
-";" { return ';'; }
+";"             { return ';'; }
 ","             { return ','; }
 {CO}            { return '['; }
-{CF}             { return ']'; }
+{CF}            { return ']'; }
 {PO}            { return '('; }
-{PF}             { return ')'; }
-{OP} {return yytext[0];}
+{PF}            { return ')'; }
+{OP}            {return yytext[0];}
 
 {ID}            { strcpy(yylval.id, yytext); return ID;}
 {NOMBRE}        { yylval.nb = atoi(yytext); return NB; }
-[ \t]           { /* ignore les blancs */ }
 .               {           
                   sprintf(errmsg,charerr, yytext[0]);
                   yyerror(errmsg);
