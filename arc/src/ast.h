@@ -13,17 +13,32 @@
 #define  TXT_BOLD   "\x1b[1m"
 #define  TXT_NULL   "\x1b[0m"
 
-enum {AST_NB = 256, AST_OP, AST_ID, AST_AFFECT, AST_DECLA, AST_INIT, AST_L_INIT, AST_TQ} ;
+enum {
+  AST_NB = 256,
+  AST_ID,
+  AST_LIRE,
+  AST_OP,
+  AST_UNAIRE,
+  AST_AFFECT,
+  AST_ECRIRE,
+  AST_SI,
+  AST_TQ,
+  AST_DECL,
+  AST_LISTE,
+  AST_PROG
+};
 
 typedef struct ast{
   // Le type du noeud et son nom sous forme de chaine de caractère
   int  type;
-  char type_str[32]; // NB
+  char type_str[32];
   // Le champ <valeur> pour les feuilleNB
-  int valeur; // valeur dans CreerFeuilleNB(1)
+  int valeur;
   int op;
-  char id[32];
+  char id[64];
   int codelen;
+  int line; // ligne erreur semantique
+
   struct ast *filsg;
   struct ast *filsd;
 } ast;
@@ -31,12 +46,18 @@ typedef struct ast{
 // Ajouter les fonctions ici:
 ast * InitNoeud();
 ast * CreerFeuilleNB(int nb);
-ast * CreerNoeudOP(int op, ast *p1, ast *p2);
-ast *CreerFeuilleID(char *id);
-ast *CreerNoeudAFFECT(int op, char *id, ast *p2);
-ast *CreerNoeudINIT(int op, char *id, ast *p2);
-ast *CreerNoeudL_INIT(ast *p1, ast *p2);
-ast *CreerNoeudDECLA(ast *p1, ast *p2);
+
+ast * CreerFeuilleID(const char *id, int line);
+ast * CreerFeuilleLire(int line);
+ast * CreerNoeudOp(int op, ast *g, ast *d, int line);
+ast * CreerNoeudUnaire(ast *e, int line);
+ast * CreerNoeudAffect(const char *id, ast *exp, int line);
+ast * CreerNoeudEcrire(ast *exp, int line);
+ast * CreerNoeudSi(ast *cond, ast *alors, ast *sinon, int line);
+ast * CreerNoeudTantQue(ast *cond, ast *corps, int line);
+ast * CreerNoeudDecl(const char *id, int line);
+ast * CreerNoeudListe(ast *elem, ast *suivant);
+ast * CreerNoeudProg(const char *nom, ast *decls, ast *corps);
 
 void FreeAst(ast * p);
 
