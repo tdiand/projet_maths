@@ -1,105 +1,113 @@
- %{ 
+%{
   #include <stdio.h>
   #include <ctype.h>
+  #include <stdlib.h>
   #include <string.h>
-  
   #include "ast.h"
-    
-  extern int yylex();
-  static void print_file_error(char * s, char *errmsg);
+  #include "tabsymb.h"
+  #include "semantic.h"
+  #include "codegen.h"
 
-  void yyerror(const char * s);
+  extern int yylex(void);
+  static void print_file_error(char *s, char *errmsg);
+
+  void yyerror(const char *s);
 
   char srcname[64];
   char exename[64] = "a.out";
-  FILE * exefile;
+  FILE *exefile = NULL;
 %}
 
-%union{
+%union {
   int nb;
   ast *ptr;
-  char id[64]; 
- };
+  char id[32];
+}
+
+%type <ptr> PROG L_DECLA DECLA L_INIT INIT L_INST INST AFFECT EXP
 
 %define parse.error detailed
 %locations
 
+%token <nb> NB
+%token <id> ID
+%token VAR DEBUT FIN LIRE ECRIRE FLECHE ALGO
+%token SI ALORS SINON FSI
+%token TQ FAIRE FTQ
+%token EGAL DIFF INFEG SUPEG INF SUP
 
-%token <nb> NB 
-%token <id> ID 
-%token ALGO DEBUT FIN VAR 
-%token SI ALORS SINON FSI 
-%token TQ FAIRE FTQ 
-%token LIRE ECRIRE 
-%token EGAL DIFF INF INFEG SUP SUPEG
-
-%left EGAL DIFF INF INFEG SUP SUPEG
+%right '=' FLECHE
 %left '+' '-'
 %left '*' '/' '%'
 %right UNAIRE
-
 %start PROG
 
 %%
 
-PROG: ALGO ID '(' ')' DECLS DEBUT CORPS FIN ;
+PROG: ALGO ID '(' ')' L_DECLA DEBUT L_INST FIN {
+        printf("--- ALGO : %s ---\n", $2);
+        printf("--- ARBRE DECLARATIONS ---\n");
+        PrintAst($5);
+        printf("--- ARBRE CODE ---\n");
+        PrintAst($7);
 
-DECLS: /* rien */
-| LISTE_DECL
+        semantic($5);
+        semantic($7);
+        init_codegen();
+        codegen($5);
+        codegen($7);
+        fprintf(exefile, "STOP\n");
+
+        FreeAst($5);
+        FreeAst($7);
+      }
 ;
 
-LISTE_DECL: DECL
-| LISTE_DECL DECL
+L_DECLA: DECLA L_DECLA { $$ = CreerNoeudDECLA($1, $2); }
+       | %empty        { $$ = NULL; }
 ;
 
-DECL: VAR LISTE_ID ';' ;
-
-LISTE_ID: ID
-| LISTE_ID ',' ID
+DECLA: VAR L_INIT ';'  { $$ = $2; }
 ;
 
-CORPS: ListeInst ;
-
-ListeInst: Instruction
-| Instruction ListeInst
+L_INIT: INIT ',' L_INIT { $$ = CreerNoeudL_INIT($1, $3); }
+      | INIT            { $$ = CreerNoeudL_INIT($1, NULL); }
 ;
 
-Instruction: Affect
-| Condition
-| Boucle
-| ECRIRE '(' Exp ')' ';'
+INIT: ID '=' EXP { $$ = CreerNoeudINIT('=', $1, $3); }
+    | ID FLECHE EXP { $$ = CreerNoeudINIT('=', $1, $3); }
+    | ID         { $$ = CreerNoeudINIT(0, $1, NULL); }
 ;
 
-Affect: ID '=' Affect
-| ID '=' Exp ';'
-| ID '=' ID ';'
-| ID '=' LIRE '(' ')' ';'
+L_INST: INST L_INST { $$ = CreerNoeudL_INST($1, $2); }
+      | %empty      { $$ = NULL; }
 ;
 
-Condition: SI Exp ALORS ListeInst FSI
-| SI Exp ALORS ListeInst SINON ListeInst FSI
+INST: EXP ';'                { $$ = $1; }
+    | AFFECT                 { $$ = $1; }
+    | ECRIRE '(' EXP ')' ';' { $$ = CreerNoeudECRIRE($3); }
+    | TQ EXP FAIRE L_INST FTQ { $$ = CreerNoeudTQ($2, $4); }
 ;
 
-Boucle: TQ Exp FAIRE ListeInst FTQ ;
-
-Exp: NB
-| ID
-| '(' Exp ')'
-| Exp '+' Exp
-| Exp '-' Exp
-| Exp '*' Exp
-| Exp '/' Exp
-| Exp '%' Exp
-| '-' Exp %prec UNAIRE
-| Exp EGAL Exp
-| Exp DIFF Exp
-| Exp INF Exp
-| Exp INFEG Exp
-| Exp SUP Exp
-| Exp SUPEG Exp
+AFFECT: ID '=' EXP ';'    { $$ = CreerNoeudAFFECT('=', $1, $3); }
+      | ID '=' AFFECT     { $$ = CreerNoeudAFFECT('=', $1, $3); }
+      | ID FLECHE EXP ';' { $$ = CreerNoeudAFFECT('=', $1, $3); }
+      | ID FLECHE AFFECT  { $$ = CreerNoeudAFFECT('=', $1, $3); }
 ;
+
+EXP: EXP '+' EXP  { $$ = CreerNoeudOP('+', $1, $3); }
+   | EXP '-' EXP  { $$ = CreerNoeudOP('-', $1, $3); }
+   | EXP '*' EXP  { $$ = CreerNoeudOP('*', $1, $3); }
+   | EXP '/' EXP  { $$ = CreerNoeudOP('/', $1, $3); }
+   | EXP '%' EXP  { $$ = CreerNoeudOP('%', $1, $3); }
+   | '-' EXP %prec UNAIRE { $$ = CreerNoeudOP('-', $2, NULL); }
+   | '(' EXP ')'  { $$ = $2; }
+   | NB           { $$ = CreerFeuilleNB($1); }
+   | ID           { $$ = CreerFeuilleID($1); }
+   | LIRE '(' ')' { $$ = CreerFeuilleLIRE(); }
+;
+
 %%
-
 int main( int argc, char * argv[] ) {
   extern FILE *yyin;
   
@@ -121,14 +129,15 @@ int main( int argc, char * argv[] ) {
   exefile = fopen(exename,"w");
   yyparse();
   fclose(yyin);
+  fclose(exefile); //ajout
 }
 
 
 
 static void print_file_error(char * prog, char *errmsg){
   fprintf(stderr,
-      "\x1b[1m%s:\x1b[0m \x1b[31m\x1b[1merreur fatale:\x1b[0m %s\nechec de la compilation\n",
-      prog, errmsg);
+	  "\x1b[1m%s:\x1b[0m \x1b[31m\x1b[1merreur fatale:\x1b[0m %s\nechec de la compilation\n",
+	  prog, errmsg);
 }
 
 void yyerror(const char * s)
