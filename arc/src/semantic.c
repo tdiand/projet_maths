@@ -17,9 +17,15 @@ void semantic(ast *p) {
       break;
 
     case AST_OP:
-      semantic(p->filsg);
-      semantic(p->filsd);
-      p->codelen = p->filsg->codelen + p->filsd->codelen + 3; // LOAD ; OP ; STORE
+      if (p->filsd == NULL) {
+        semantic(p->filsg);
+        p->codelen = p->filsg->codelen + 3; // LOAD #0, SUB, STORE
+      }    
+      else {
+        semantic(p->filsg);
+        semantic(p->filsd);
+        p->codelen = p->filsg->codelen + p->filsd->codelen + 3;
+      }
       break;
 
     case AST_AFFECT:

@@ -129,11 +129,17 @@ static void PrintNB(ast *p, char *indent){
   printf("%s" BKG_GRAY TXT_BOLD            "Valeur: " TXT_NULL BKG_GRAY  "%20d" TXT_NULL "\n", indent, p->valeur);
 }
 
-static void PrintOP(ast *p, char *indent){
-  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n" ,indent, p);
-  printf("%s" BKG_GRAY TXT_BOLD            "Opérateur:" TXT_NULL BKG_GRAY "%20c" TXT_NULL "\n", indent, p->op);
-  printf("%s" BKG_GRAY TXT_BOLD            "Fils g: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
-  printf("%s" BKG_GRAY TXT_BOLD            "Fils d: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+static void PrintOP(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:    " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:  " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  if (p->filsd == NULL) {
+    printf("%s" BKG_GRAY TXT_BOLD        "Opérateur:" TXT_NULL BKG_GRAY  "%20s" TXT_NULL "\n", indent, "- (unaire)");
+    printf("%s" BKG_GRAY TXT_BOLD        "Fils g:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  } else {
+    printf("%s" BKG_GRAY TXT_BOLD        "Opérateur:" TXT_NULL BKG_GRAY  "%20c" TXT_NULL "\n", indent, p->op);
+    printf("%s" BKG_GRAY TXT_BOLD        "Fils g:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+    printf("%s" BKG_GRAY TXT_BOLD        "Fils d:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+  }
 }
 
 static void PrintID(ast *p, char *indent){

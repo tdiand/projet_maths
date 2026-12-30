@@ -1,8 +1,10 @@
-ALGO mon_test()
-VAR toto, titi;
+ALGO testMoins()
+VAR a = -5, b = 3;
 DEBUT
-    toto = LIRE ();
-    titi <- (toto + 2) * 10;
-    titi <- titi * 8;
-    ECRIRE (titi);
+    ECRIRE(a);
+    ECRIRE(-b);
+    ECRIRE(-2 * 3);
+    ECRIRE(a - -b);
+    ECRIRE(--b);
+    ECRIRE(-(a + b));
 FIN

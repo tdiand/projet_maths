@@ -30,22 +30,33 @@ void codegen(ast *p) {
       break;
 
     case AST_OP:
-      codegen(p->filsg);
-      codegen(p->filsd);
-      fprintf(exefile, "LOAD %d\n", sommet - 2);
-      switch (p->op) {
-        case '+': fprintf(exefile, "ADD %d\n", sommet - 1); break;
-        case '-': fprintf(exefile, "SUB %d\n", sommet - 1); break;
-        case '*': fprintf(exefile, "MUL %d\n", sommet - 1); break;
-        case '/': fprintf(exefile, "DIV %d\n", sommet - 1); break;
-        case '%': fprintf(exefile, "MOD %d\n", sommet - 1); break;
-        default:
-          fprintf(stderr, "erreur (codegen): operateur '%c' non géré\n", p->op);
-          exit(1);
+      if (p->filsd == NULL) {
+        if (p->op == '-') {
+          codegen(p->filsg);
+          fprintf(exefile, "LOAD #0\n");
+          fprintf(exefile, "SUB %d\n", sommet - 1);
+          fprintf(exefile, "STORE %d\n", sommet - 1);
+          num_ligne += 3;
+        }
       }
-      fprintf(exefile, "STORE %d\n", sommet - 2);
-      sommet--;
-      num_ligne += 3;
+      else {
+        codegen(p->filsg);
+        codegen(p->filsd);
+        fprintf(exefile, "LOAD %d\n", sommet - 2);
+        switch (p->op) {
+          case '+': fprintf(exefile, "ADD %d\n", sommet - 1); break;
+          case '-': fprintf(exefile, "SUB %d\n", sommet - 1); break;
+          case '*': fprintf(exefile, "MUL %d\n", sommet - 1); break;
+          case '/': fprintf(exefile, "DIV %d\n", sommet - 1); break;
+          case '%': fprintf(exefile, "MOD %d\n", sommet - 1); break;
+          default:
+            fprintf(stderr, "erreur (codegen): operateur '%c' non géré\n", p->op);
+            exit(1);
+        }
+        fprintf(exefile, "STORE %d\n", sommet - 2);
+        sommet--;
+        num_ligne += 3;
+      }
       break;
 
     case AST_AFFECT: {

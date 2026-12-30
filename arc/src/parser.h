@@ -75,7 +75,8 @@ extern int yydebug;
     INFEG = 276,                   /* INFEG  */
     SUPEG = 277,                   /* SUPEG  */
     INF = 278,                     /* INF  */
-    SUP = 279                      /* SUP  */
+    SUP = 279,                     /* SUP  */
+    UNAIRE = 280                   /* UNAIRE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -90,7 +91,7 @@ union YYSTYPE
   ast *ptr;
   char id[32];
 
-#line 94 "src/parser.h"
+#line 95 "src/parser.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
