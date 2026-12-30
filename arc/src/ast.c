@@ -82,6 +82,39 @@ ast *CreerNoeudDECLA(ast *p1, ast *p2) {
   return p;
 }
 
+ast *CreerNoeudL_INST(ast *p1, ast *p2) {
+  ast *p = InitNoeud();
+  p->type = AST_L_INST;
+  strcpy(p->type_str, "L_INST");
+  p->filsg = p1; // instruction courante (INST)
+  p->filsd = p2; // suite des instructions (L_INST) ou NULL
+  return p;
+}
+
+ast *CreerFeuilleLIRE(void) {
+  ast *p = InitNoeud();
+  p->type = AST_LIRE;
+  strcpy(p->type_str, "LIRE");
+  return p;
+}
+
+ast *CreerNoeudECRIRE(ast *p1) {
+  ast *p = InitNoeud();
+  p->type = AST_ECRIRE;
+  strcpy(p->type_str, "ECRIRE");
+  p->filsg = p1;
+  return p;
+}
+
+ast *CreerNoeudTQ(ast *cond, ast *corps) {
+  ast *p = InitNoeud();
+  p->type = AST_TQ;
+  strcpy(p->type_str, "TQ");
+  p->filsg = cond;
+  p->filsd = corps;
+  return p;
+}
+
 void FreeAst(ast * p){
   if (p == NULL) return;
   FreeAst(p->filsg);
@@ -108,17 +141,18 @@ static void PrintID(ast *p, char *indent){
   printf("%s" BKG_GRAY TXT_BOLD            "Id:     " TXT_NULL BKG_GRAY  "%20s" TXT_NULL "\n", indent, p->id);
 }
 
-static void PrintAFFECT(ast *p, char *indent){
-  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:  " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n" ,indent, p);
-  printf("%s" BKG_GRAY TXT_BOLD            "Opérateur:" TXT_NULL BKG_GRAY "%20c" TXT_NULL "\n", indent, p->op);
-  printf("%s" BKG_GRAY TXT_BOLD            "Fils g (ID):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
-  printf("%s" BKG_GRAY TXT_BOLD            "Fils d: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+static void PrintAFFECT(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:      " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:    " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Opérateur:  " TXT_NULL BKG_GRAY  "%20c" TXT_NULL "\n", indent, p->op);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g(EXP):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils d(ID): " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
 }
 
 static void PrintINIT(ast *p, char *indent) {
   printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:      " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
   printf("%s" BKG_GRAY TXT_BOLD          "Adresse:    " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
-  printf("%s" BKG_GRAY TXT_BOLD          "Opérateur:  " TXT_NULL BKG_GRAY  "%20c" TXT_NULL "\n", indent, p->op);
+  printf("%s" BKG_GRAY TXT_BOLD          "Opérateur:  " TXT_NULL BKG_GRAY  "%20c" TXT_NULL "\n", indent, p->op ? p->op : ' ');
   printf("%s" BKG_GRAY TXT_BOLD          "Fils g(EXP):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
   printf("%s" BKG_GRAY TXT_BOLD          "Fils d(ID): " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
 }
@@ -135,6 +169,31 @@ static void PrintDECLA(ast *p, char *indent) {
   printf("%s" BKG_GRAY TXT_BOLD          "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
   printf("%s" BKG_GRAY TXT_BOLD          "Fils g: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
   printf("%s" BKG_GRAY TXT_BOLD          "Fils d: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+}
+
+static void PrintL_INST(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils d: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+}
+
+static void PrintLIRE(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+}
+
+static void PrintECRIRE(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g: " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+}
+
+static void PrintTQ(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:        " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:      " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g(cond): " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils d(corps):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
 }
 
 void PrintAst(ast *p) {
@@ -176,6 +235,23 @@ void PrintAst(ast *p) {
       break;
     case AST_DECLA:
       PrintDECLA(p, indent);
+      PrintAst(p->filsg);
+      PrintAst(p->filsd);
+      break;
+    case AST_L_INST:
+      PrintL_INST(p, indent);
+      PrintAst(p->filsg);
+      PrintAst(p->filsd);
+      break;
+    case AST_LIRE:
+      PrintLIRE(p, indent);
+      break;
+    case AST_ECRIRE:
+      PrintECRIRE(p, indent);
+      PrintAst(p->filsg);
+      break;
+    case AST_TQ:
+      PrintTQ(p, indent);
       PrintAst(p->filsg);
       PrintAst(p->filsd);
       break;

@@ -55,7 +55,27 @@ extern int yydebug;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     NB = 258,                      /* NB  */
-    ID = 259                       /* ID  */
+    ID = 259,                      /* ID  */
+    VAR = 260,                     /* VAR  */
+    DEBUT = 261,                   /* DEBUT  */
+    FIN = 262,                     /* FIN  */
+    LIRE = 263,                    /* LIRE  */
+    ECRIRE = 264,                  /* ECRIRE  */
+    FLECHE = 265,                  /* FLECHE  */
+    ALGO = 266,                    /* ALGO  */
+    SI = 267,                      /* SI  */
+    ALORS = 268,                   /* ALORS  */
+    SINON = 269,                   /* SINON  */
+    FSI = 270,                     /* FSI  */
+    TQ = 271,                      /* TQ  */
+    FAIRE = 272,                   /* FAIRE  */
+    FTQ = 273,                     /* FTQ  */
+    EGAL = 274,                    /* EGAL  */
+    DIFF = 275,                    /* DIFF  */
+    INFEG = 276,                   /* INFEG  */
+    SUPEG = 277,                   /* SUPEG  */
+    INF = 278,                     /* INF  */
+    SUP = 279                      /* SUP  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -64,14 +84,13 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 20 "src/parser.y"
- // $$ peut être:
+#line 21 "src/parser.y"
+
   int nb;
   ast *ptr;
   char id[32];
- 
 
-#line 75 "src/parser.h"
+#line 94 "src/parser.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

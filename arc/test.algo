@@ -1,1 +1,8 @@
-toto = 2;
+ALGO mon_test()
+VAR toto, titi;
+DEBUT
+    toto = LIRE ();
+    titi <- (toto + 2) * 10;
+    titi <- titi * 8;
+    ECRIRE (titi);
+FIN

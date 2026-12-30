@@ -5,5 +5,6 @@
 #include "tabsymb.h"
 
 void codegen(ast *p);
+void init_codegen(void);
 
 #endif

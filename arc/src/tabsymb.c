@@ -1,15 +1,16 @@
 #include "tabsymb.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 table_symbole tabsymb = {0};
-static int nombre_variables = 0;
+static int nb_vars = 0;
 
-int nb_vars(void) {
-  return nombre_variables;
+int nombre_variables(void) {
+  return nb_vars;
 }
 
-int adresse_var(char *id) {
+int adresse_var(const char *id) {
   size_t taille = sizeof(tabsymb) / sizeof(tabsymb[0]);
   for (size_t i = 0; i < taille; i++) {
     if (tabsymb[i].id[0] != '\0' && strcmp(id, tabsymb[i].id) == 0)
@@ -19,7 +20,7 @@ int adresse_var(char *id) {
   exit(1);
 }
 
-int ajouter_var(char *id) {
+int ajouter_var(const char *id) {
   size_t taille = sizeof(tabsymb) / sizeof(tabsymb[0]);
   for (size_t i = 0; i < taille; i++) {
     if (tabsymb[i].id[0] != '\0' && strcmp(id, tabsymb[i].id) == 0) {
@@ -31,10 +32,10 @@ int ajouter_var(char *id) {
     if (tabsymb[i].id[0] == '\0') {
       strcpy(tabsymb[i].id, id);
       tabsymb[i].adr = i+1; // 0 pour accumulateur
-      nombre_variables++;
+      nb_vars++;
       return tabsymb[i].adr;
     }
   }
-  fprintf(stderr, "erreur semantique: table des symboles pleine\n");
+  fprintf(stderr, "erreur (tabsymb): table des symboles pleine\n");
   exit(1);
 }

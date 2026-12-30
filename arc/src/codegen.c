@@ -1,26 +1,118 @@
 #include "codegen.h"
+#include "tabsymb.h"
+#include <stdio.h>
+#include <stdlib.h>
 
-int num_ligne = 0;
+extern FILE *exefile;
+
+static int num_ligne = 0;
+static int sommet = 1;
+
+void init_codegen(void) {
+  num_ligne = 0;
+  sommet = nombre_variables() + 1;
+}
 
 void codegen(ast *p) {
+  if (p == NULL) return;
+
   switch (p->type) {
     case AST_NB:
-      "LOAD #%d\n", p->valeur;
-      "STORE %d\n", sommet++;
+      fprintf(exefile, "LOAD #%d\n", p->valeur);
+      fprintf(exefile, "STORE %d\n", sommet++);
       num_ligne += 2;
       break;
+
+    case AST_ID:
+      fprintf(exefile, "LOAD %d\n", adresse_var(p->id));
+      fprintf(exefile, "STORE %d\n", sommet++);
+      num_ligne += 2;
+      break;
+
     case AST_OP:
       codegen(p->filsg);
       codegen(p->filsd);
-      "LOAD %d\n", sommet-2;
-      "ADD %d\n", sommet-1;
-      "STORE %d\n", sommet--;
+      fprintf(exefile, "LOAD %d\n", sommet - 2);
+      switch (p->op) {
+        case '+': fprintf(exefile, "ADD %d\n", sommet - 1); break;
+        case '-': fprintf(exefile, "SUB %d\n", sommet - 1); break;
+        case '*': fprintf(exefile, "MUL %d\n", sommet - 1); break;
+        case '/': fprintf(exefile, "DIV %d\n", sommet - 1); break;
+        case '%': fprintf(exefile, "MOD %d\n", sommet - 1); break;
+        default:
+          fprintf(stderr, "erreur (codegen): operateur '%c' non géré\n", p->op);
+          exit(1);
+      }
+      fprintf(exefile, "STORE %d\n", sommet - 2);
       sommet--;
-    case AST_TQ:
+      num_ligne += 3;
+      break;
+
+    case AST_AFFECT: {
+      int addr = adresse_var(p->filsd->id);
       codegen(p->filsg);
-      "JUMZ %d\n", num_ligne + p->filsg->codelen + p->filsd->codelen + 3;
+      if (p->filsg->type != AST_AFFECT) {
+        sommet--;
+      }
+      fprintf(exefile, "STORE %d\n", addr);
+      num_ligne++;
+      break;
+    }
+
+    case AST_TQ: {
+      int debut = num_ligne;
+      int len_corps = (p->filsd != NULL) ? p->filsd->codelen : 0;
+      codegen(p->filsg);
+      sommet--;
+      fprintf(exefile, "JUMZ %d\n", num_ligne + len_corps + 2);
+      num_ligne++;
       codegen(p->filsd);
-      "JUMP %d\n", num_ligne;
-      num_ligne +=;
+      fprintf(exefile, "JUMP %d\n", debut);
+      num_ligne++;
+      break;
+    }
+
+    case AST_L_INST:
+      codegen(p->filsg);
+      if (p->filsg != NULL &&
+          (p->filsg->type == AST_NB || p->filsg->type == AST_ID ||
+           p->filsg->type == AST_OP || p->filsg->type == AST_LIRE)) {
+        sommet--;
+      }
+      codegen(p->filsd);
+      break;
+
+    case AST_LIRE:
+      fprintf(exefile, "READ\n");
+      fprintf(exefile, "STORE %d\n", sommet++);
+      num_ligne += 2;
+      break;
+
+    case AST_ECRIRE:
+      codegen(p->filsg);
+      sommet--;
+      fprintf(exefile, "WRITE\n");
+      num_ligne++;
+      break;
+
+    case AST_DECLA:
+    case AST_L_INIT:
+      codegen(p->filsg);
+      codegen(p->filsd);
+      break;
+
+    case AST_INIT:
+      if (p->filsg != NULL) { // seulement si la déclaration a un "= EXP"
+        int addr = adresse_var(p->filsd->id);
+        codegen(p->filsg);
+        sommet--;
+        fprintf(exefile, "STORE %d\n", addr);
+        num_ligne++;
+      }
+      break;
+
+    default:
+      fprintf(stderr, "erreur (codegen): noeud %s non géré\n", p->type_str);
+      exit(1);
   }
 }

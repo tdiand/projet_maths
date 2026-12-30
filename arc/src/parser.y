@@ -17,6 +17,7 @@
 
 %union{
   int nb;
+  ast *ptr;
   char id[64]; 
  };
 

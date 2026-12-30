@@ -35,6 +35,6 @@ test:
 
 # clean
 clean:
-	rm -f $(OBJS) $(EXEC) $(SRCDIR)/parser.c $(SRCDIR)/lexer.[ch] */*~ *~
+	rm -f $(OBJS) $(TARGET) $(SRCDIR)/parser.c $(SRCDIR)/lexer.[ch] */*~ *~
 
 .PHONY: all test clean
