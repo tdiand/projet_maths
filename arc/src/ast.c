@@ -1,4 +1,5 @@
 #include "ast.h"
+#include "parser.h"
 
 static void PrintNB(ast *p, char * indent);
 
@@ -30,6 +31,16 @@ ast *CreerNoeudOP(int op, ast *p1, ast *p2){
   ast *p = InitNoeud();
   p->type = AST_OP;
   strcpy(p->type_str, "OP");
+  p->op = op;
+  p->filsg = p1;
+  p->filsd = p2;
+  return p;
+}
+
+ast *CreerNoeudOP_BOOL(int op, ast *p1, ast *p2) {
+  ast *p = InitNoeud();
+  p->type = AST_OP_BOOL;
+  strcpy(p->type_str, "OP_BOOL");
   p->op = op;
   p->filsg = p1;
   p->filsd = p2;
@@ -135,11 +146,32 @@ static void PrintOP(ast *p, char *indent) {
   if (p->filsd == NULL) {
     printf("%s" BKG_GRAY TXT_BOLD        "Opérateur:" TXT_NULL BKG_GRAY  "%20s" TXT_NULL "\n", indent, "- (unaire)");
     printf("%s" BKG_GRAY TXT_BOLD        "Fils g:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
-  } else {
+  }
+  else {
     printf("%s" BKG_GRAY TXT_BOLD        "Opérateur:" TXT_NULL BKG_GRAY  "%20c" TXT_NULL "\n", indent, p->op);
     printf("%s" BKG_GRAY TXT_BOLD        "Fils g:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
     printf("%s" BKG_GRAY TXT_BOLD        "Fils d:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
   }
+}
+
+static const char *op_bool(int op) {
+  switch (op) {
+    case EGAL:  return "==";
+    case DIFF:  return "!=";
+    case INF:   return "<";
+    case SUP:   return ">";
+    case INFEG: return "<=";
+    case SUPEG: return ">=";
+    default:    return "opérateur non reconnu";
+  }
+}
+
+static void PrintOP_BOOL(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:    " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:  " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Opérateur:" TXT_NULL BKG_GRAY  "%20s" TXT_NULL "\n", indent, op_bool(p->op));
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils d:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
 }
 
 static void PrintID(ast *p, char *indent){
@@ -218,6 +250,11 @@ void PrintAst(ast *p) {
       break;
     case AST_OP:
       PrintOP(p, indent);
+      PrintAst(p->filsg);
+      PrintAst(p->filsd);
+      break;
+    case AST_OP_BOOL:
+      PrintOP_BOOL(p, indent);
       PrintAst(p->filsg);
       PrintAst(p->filsd);
       break;

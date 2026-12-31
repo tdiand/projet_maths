@@ -28,6 +28,12 @@ void semantic(ast *p) {
       }
       break;
 
+    case AST_OP_BOOL:
+      semantic(p->filsg);
+      semantic(p->filsd);
+      p->codelen = p->filsg->codelen + p->filsd->codelen + 7;
+      break;
+
     case AST_AFFECT:
       adresse_var(p->filsd->id); // vérifie la variable cible
       semantic(p->filsg);

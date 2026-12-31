@@ -23,7 +23,8 @@ enum {
   AST_L_INST,
   AST_LIRE,
   AST_ECRIRE,
-  AST_TQ
+  AST_TQ,
+  AST_OP_BOOL
 };
 
 typedef struct ast {
@@ -40,6 +41,7 @@ typedef struct ast {
 ast *InitNoeud(void);
 ast *CreerFeuilleNB(int nb);
 ast *CreerNoeudOP(int op, ast *p1, ast *p2);
+ast *CreerNoeudOP_BOOL(int op, ast *p1, ast *p2);
 ast *CreerFeuilleID(char *id);
 ast *CreerNoeudAFFECT(int op, char *id, ast *p2);
 ast *CreerNoeudINIT(int op, char *id, ast *p2);

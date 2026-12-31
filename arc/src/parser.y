@@ -24,7 +24,7 @@
   char id[32];
 }
 
-%type <ptr> PROG L_DECLA DECLA L_INIT INIT L_INST INST AFFECT EXP
+%type <ptr> PROG L_DECLA DECLA L_INIT INIT L_INST INST AFFECT EXP EXP_BOOL
 
 %define parse.error detailed
 %locations
@@ -86,7 +86,8 @@ L_INST: INST L_INST { $$ = CreerNoeudL_INST($1, $2); }
 INST: EXP ';'                { $$ = $1; }
     | AFFECT                 { $$ = $1; }
     | ECRIRE '(' EXP ')' ';' { $$ = CreerNoeudECRIRE($3); }
-    | TQ EXP FAIRE L_INST FTQ { $$ = CreerNoeudTQ($2, $4); }
+    | TQ EXP_BOOL FAIRE L_INST FTQ { $$ = CreerNoeudTQ($2, $4); }
+    | TQ EXP FAIRE L_INST FTQ         { $$ = CreerNoeudTQ($2, $4); }
 ;
 
 AFFECT: ID '=' EXP ';'    { $$ = CreerNoeudAFFECT('=', $1, $3); }
@@ -105,6 +106,15 @@ EXP: EXP '+' EXP  { $$ = CreerNoeudOP('+', $1, $3); }
    | NB           { $$ = CreerFeuilleNB($1); }
    | ID           { $$ = CreerFeuilleID($1); }
    | LIRE '(' ')' { $$ = CreerFeuilleLIRE(); }
+;
+
+EXP_BOOL: EXP EGAL EXP    { $$ = CreerNoeudOP_BOOL(EGAL,  $1, $3); }
+        | EXP DIFF EXP    { $$ = CreerNoeudOP_BOOL(DIFF,  $1, $3); }
+        | EXP INF EXP     { $$ = CreerNoeudOP_BOOL(INF,   $1, $3); }
+        | EXP INFEG EXP   { $$ = CreerNoeudOP_BOOL(INFEG, $1, $3); }
+        | EXP SUP EXP     { $$ = CreerNoeudOP_BOOL(SUP,   $1, $3); }
+        | EXP SUPEG EXP   { $$ = CreerNoeudOP_BOOL(SUPEG, $1, $3); }
+        | '(' EXP_BOOL ')' { $$ = $2; }
 ;
 
 %%
