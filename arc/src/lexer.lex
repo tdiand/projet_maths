@@ -63,7 +63,12 @@ PF               ")"
 "ECRIRE"        { return ECRIRE; }
 "DEBUT"         { return DEBUT; }
 "FIN"           { return FIN; }
-"<-"            { return FLECHE; }
+
+"ET"            { return ET; }
+"OU"            { return OU; }
+"NON"           { return NON; }
+"VRAI"          { return VRAI; }
+"FAUX"          { return FAUX; }
 
 {EGAL}          { return EGAL; }
 {DIFF}          { return DIFF; }
