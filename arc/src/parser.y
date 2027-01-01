@@ -3,6 +3,7 @@
   #include <ctype.h>
   #include <stdlib.h>
   #include <string.h>
+  
   #include "ast.h"
   #include "tabsymb.h"
   #include "semantic.h"
@@ -31,12 +32,16 @@
 
 %token <nb> NB
 %token <id> ID
-%token VAR DEBUT FIN LIRE ECRIRE FLECHE ALGO
+%token VAR DEBUT FIN LIRE ECRIRE ALGO
 %token SI ALORS SINON FSI
 %token TQ FAIRE FTQ
 %token EGAL DIFF INFEG SUPEG INF SUP
+%token ET OU NON VRAI FAUX
 
-%right '=' FLECHE
+%right '=' 
+%left OU
+%left ET
+%right NON
 %left '+' '-'
 %left '*' '/' '%'
 %right UNAIRE
@@ -75,7 +80,6 @@ L_INIT: INIT ',' L_INIT { $$ = CreerNoeudL_INIT($1, $3); }
 ;
 
 INIT: ID '=' EXP { $$ = CreerNoeudINIT('=', $1, $3); }
-    | ID FLECHE EXP { $$ = CreerNoeudINIT('=', $1, $3); }
     | ID         { $$ = CreerNoeudINIT(0, $1, NULL); }
 ;
 
@@ -83,38 +87,47 @@ L_INST: INST L_INST { $$ = CreerNoeudL_INST($1, $2); }
       | %empty      { $$ = NULL; }
 ;
 
-INST: EXP ';'                { $$ = $1; }
-    | AFFECT                 { $$ = $1; }
-    | ECRIRE '(' EXP ')' ';' { $$ = CreerNoeudECRIRE($3); }
-    | TQ EXP_BOOL FAIRE L_INST FTQ { $$ = CreerNoeudTQ($2, $4); }
-    | TQ EXP FAIRE L_INST FTQ         { $$ = CreerNoeudTQ($2, $4); }
+INST: EXP ';'               					{ $$ = $1; }
+    | AFFECT                		 			{ $$ = $1; }
+    | ECRIRE '(' EXP ')' ';'					{ $$ = CreerNoeudECRIRE($3); }
+    | TQ EXP_BOOL FAIRE L_INST FTQ	 			{ $$ = CreerNoeudTQ($2, $4); }
+    | TQ EXP FAIRE L_INST FTQ        			{ $$ = CreerNoeudTQ($2, $4); }
+	| SI EXP_BOOL ALORS L_INST FSI              { $$ = CreerNoeudSI($2, $4, NULL); }
+    | SI EXP_BOOL ALORS L_INST SINON L_INST FSI { $$ = CreerNoeudSI($2, $4, $6); }
+    | SI EXP ALORS L_INST FSI                   { $$ = CreerNoeudSI($2, $4, NULL); }
+    | SI EXP ALORS L_INST SINON L_INST FSI      { $$ = CreerNoeudSI($2, $4, $6); }
 ;
 
 AFFECT: ID '=' EXP ';'    { $$ = CreerNoeudAFFECT('=', $1, $3); }
       | ID '=' AFFECT     { $$ = CreerNoeudAFFECT('=', $1, $3); }
-      | ID FLECHE EXP ';' { $$ = CreerNoeudAFFECT('=', $1, $3); }
-      | ID FLECHE AFFECT  { $$ = CreerNoeudAFFECT('=', $1, $3); }
 ;
 
-EXP: EXP '+' EXP  { $$ = CreerNoeudOP('+', $1, $3); }
-   | EXP '-' EXP  { $$ = CreerNoeudOP('-', $1, $3); }
-   | EXP '*' EXP  { $$ = CreerNoeudOP('*', $1, $3); }
-   | EXP '/' EXP  { $$ = CreerNoeudOP('/', $1, $3); }
-   | EXP '%' EXP  { $$ = CreerNoeudOP('%', $1, $3); }
-   | '-' EXP %prec UNAIRE { $$ = CreerNoeudOP('-', $2, NULL); }
-   | '(' EXP ')'  { $$ = $2; }
-   | NB           { $$ = CreerFeuilleNB($1); }
-   | ID           { $$ = CreerFeuilleID($1); }
-   | LIRE '(' ')' { $$ = CreerFeuilleLIRE(); }
+EXP: EXP '+' EXP  			{ $$ = CreerNoeudOP('+', $1, $3); }
+   | EXP '-' EXP 			{ $$ = CreerNoeudOP('-', $1, $3); }
+   | EXP '*' EXP  			{ $$ = CreerNoeudOP('*', $1, $3); }
+   | EXP '/' EXP  			{ $$ = CreerNoeudOP('/', $1, $3); }
+   | EXP '%' EXP  			{ $$ = CreerNoeudOP('%', $1, $3); }
+   | '-' EXP %prec UNAIRE 	{ $$ = CreerNoeudOP('-', $2, NULL); }
+   | '(' EXP ')'  			{ $$ = $2; }
+   | NB           			{ $$ = CreerFeuilleNB($1); }
+   | ID           			{ $$ = CreerFeuilleID($1); }
+   | LIRE '(' ')' 			{ $$ = CreerFeuilleLIRE(); }
+   | VRAI                   { $$ = CreerFeuilleNB(1); }
+   | FAUX                   { $$ = CreerFeuilleNB(0); }
 ;
 
-EXP_BOOL: EXP EGAL EXP    { $$ = CreerNoeudOP_BOOL(EGAL,  $1, $3); }
-        | EXP DIFF EXP    { $$ = CreerNoeudOP_BOOL(DIFF,  $1, $3); }
-        | EXP INF EXP     { $$ = CreerNoeudOP_BOOL(INF,   $1, $3); }
-        | EXP INFEG EXP   { $$ = CreerNoeudOP_BOOL(INFEG, $1, $3); }
-        | EXP SUP EXP     { $$ = CreerNoeudOP_BOOL(SUP,   $1, $3); }
-        | EXP SUPEG EXP   { $$ = CreerNoeudOP_BOOL(SUPEG, $1, $3); }
-        | '(' EXP_BOOL ')' { $$ = $2; }
+EXP_BOOL: EXP EGAL EXP    		{ $$ = CreerNoeudOP_BOOL(EGAL,  $1, $3); }
+        | EXP DIFF EXP    		{ $$ = CreerNoeudOP_BOOL(DIFF,  $1, $3); }
+        | EXP INF EXP     		{ $$ = CreerNoeudOP_BOOL(INF,   $1, $3); }
+        | EXP INFEG EXP   		{ $$ = CreerNoeudOP_BOOL(INFEG, $1, $3); }
+        | EXP SUP EXP     		{ $$ = CreerNoeudOP_BOOL(SUP,   $1, $3); }
+        | EXP SUPEG EXP   		{ $$ = CreerNoeudOP_BOOL(SUPEG, $1, $3); }
+		| EXP_BOOL ET EXP_BOOL 	{ $$ = CreerNoeudOP_BOOL(ET,    $1, $3); }
+        | EXP_BOOL OU EXP_BOOL 	{ $$ = CreerNoeudOP_BOOL(OU,    $1, $3); }
+        | NON EXP_BOOL         	{ $$ = CreerNoeudOP_BOOL(NON,   $2, NULL); }
+        | VRAI                 	{ $$ = CreerFeuilleNB(1); }
+        | FAUX                 	{ $$ = CreerFeuilleNB(0); }
+        | '(' EXP_BOOL ')' 		{ $$ = $2; }
 ;
 
 %%
