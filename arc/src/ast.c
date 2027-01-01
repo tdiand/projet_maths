@@ -15,6 +15,7 @@ ast * InitNoeud(){
     p->codelen = 0;
     p->filsg = NULL;
     p->filsd = NULL;
+    p->filssinon = NULL;
   }
   return p;
 }
@@ -126,18 +127,30 @@ ast *CreerNoeudTQ(ast *cond, ast *corps) {
   return p;
 }
 
+ast *CreerNoeudSI(ast *cond, ast *alors, ast *sinon) {
+  ast *p = InitNoeud();
+  p->type = AST_SI;
+  strcpy(p->type_str, "SI");
+  p->filsg = cond;
+  p->filsd = alors;
+  p->filssinon = sinon;
+  return p;
+}
+
 void FreeAst(ast * p){
   if (p == NULL) return;
   FreeAst(p->filsg);
   FreeAst(p->filsd);
+  FreeAst(p->filssinon);
   free(p);
 }
 
 int indentation = -1;
 
 static void PrintNB(ast *p, char *indent){
-  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
-  printf("%s" BKG_GRAY TXT_BOLD            "Valeur: " TXT_NULL BKG_GRAY  "%20d" TXT_NULL "\n", indent, p->valeur);
+  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD           "Valeur: " TXT_NULL BKG_GRAY  "%20d" TXT_NULL "\n", indent, p->valeur);
 }
 
 static void PrintOP(ast *p, char *indent) {
@@ -162,6 +175,9 @@ static const char *op_bool(int op) {
     case SUP:   return ">";
     case INFEG: return "<=";
     case SUPEG: return ">=";
+    case ET:    return "ET";
+    case OU:    return "OU";
+    case NON:   return "NON";
     default:    return "opérateur non reconnu";
   }
 }
@@ -175,7 +191,8 @@ static void PrintOP_BOOL(ast *p, char *indent) {
 }
 
 static void PrintID(ast *p, char *indent){
-  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" TXT_BOLD BKG_GREEN  TXT_BLUE "Noeud:  " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent,  p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD           "Adresse:" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
   printf("%s" BKG_GRAY TXT_BOLD            "Id:     " TXT_NULL BKG_GRAY  "%20s" TXT_NULL "\n", indent, p->id);
 }
 
@@ -232,6 +249,16 @@ static void PrintTQ(ast *p, char *indent) {
   printf("%s" BKG_GRAY TXT_BOLD          "Adresse:      " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
   printf("%s" BKG_GRAY TXT_BOLD          "Fils g(cond): " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
   printf("%s" BKG_GRAY TXT_BOLD          "Fils d(corps):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+}
+
+static void PrintSI(ast *p, char *indent) {
+  printf("%s" TXT_BOLD BKG_GREEN TXT_BLUE "Noeud:        " TXT_NULL BKG_GREEN "%20s" TXT_NULL "\n", indent, p->type_str);
+  printf("%s" BKG_GRAY TXT_BOLD          "Adresse:      " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils g(cond): " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsg);
+  printf("%s" BKG_GRAY TXT_BOLD          "Fils d(alors):" TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filsd);
+  if (p->filssinon != NULL) {
+    printf("%s" BKG_GRAY TXT_BOLD        "Fils sinon:   " TXT_NULL BKG_GRAY  "%20p" TXT_NULL "\n", indent, p->filssinon);
+  }
 }
 
 void PrintAst(ast *p) {
@@ -297,6 +324,12 @@ void PrintAst(ast *p) {
       PrintTQ(p, indent);
       PrintAst(p->filsg);
       PrintAst(p->filsd);
+      break;
+    case AST_SI:
+      PrintSI(p, indent);
+      PrintAst(p->filsg);
+      PrintAst(p->filsd);
+      PrintAst(p->filssinon);
       break;
     default:
       fprintf(stderr, "[Erreur] type <%d>: %s non reconnu\n", p->type, p->type_str);
